@@ -1,62 +1,49 @@
 # tmux-of
 
-Abra arquivos com o aplicativo padrão do desktop sem sair do tmux.
-Pressione **Ctrl+b → o → f** e digite o caminho no popup.
+Press **prefix → o → f** to open a file with its default desktop application. The popup starts in the active pane’s working directory and inherits your tmux popup style. The default prefix is **Ctrl+b**.
 
-## Instalação
+## Installation
 
-Use Linux com sessão gráfica, tmux 3.3 ou superior, Bash, Python 3.9+
-com curses e xdg-open (xdg-utils). Testado no tmux 3.8.
+You need Linux with a graphical session, tmux 3.3 or later, Bash, Python 3.9 or later with curses, and `xdg-open` from xdg-utils. Tested with tmux 3.8.
 
-Adicione a linha antes da inicialização do [TPM](https://github.com/tmux-plugins/tpm).
-Se usar [tmux-od](https://github.com/edutra/tmux-od), coloque tmux-of depois dele.
+Add this line before [TPM](https://github.com/tmux-plugins/tpm) starts. If you also use [tmux-od](https://github.com/edutra/tmux-od), list tmux-of after it.
 
 ```tmux
 set -g @plugin 'edutra/tmux-of'
 ```
 
-Recarregue a configuração e pressione **prefixo → I** (maiúsculo).
-Para instalar manualmente, clone o repositório e adicione ao tmux.conf
-a linha abaixo, ajustando o caminho.
+Reload your tmux configuration and press **prefix → I** (uppercase I). For a manual installation, clone the repository and add the following line to your tmux configuration, adjusting the path to your checkout.
 
 ```tmux
 run-shell '~/Projects/tmux-of/of.tmux'
 ```
 
-## Uso
+## Finding and opening files
 
-O popup herda o estilo do tmux e parte da pasta atual do painel.
-Em `~/Projects`, digite `test.html` para abrir `~/Projects/test.html`.
-A partir de qualquer pasta, use `~/Projects/test.html`. Também são aceitos
-caminhos absolutos, `./` e `../`. Digite espaços literalmente, sem aspas.
-As sugestões mostram as entradas da pasta digitada que começam com o
-texto informado. Digite um ponto para revelar arquivos ocultos.
+From a pane in `~/Projects`, type `test.html` and press **Enter** to open `~/Projects/test.html`. From another directory, enter the full path or use `~/Projects/test.html`. Relative paths such as `./` and `../` work too. Type spaces directly, without quotes.
 
-| Tecla | Ação |
+Suggestions show entries in the current directory that start with the text you have typed. Start a name with a dot to include hidden entries.
+
+| Key | Action |
 | --- | --- |
-| Tab | Completar o trecho comum ou a opção selecionada. Sem trecho comum, usar a primeira opção |
-| Ctrl+n ou ↓ | Próxima sugestão |
-| Ctrl+p ou ↑ | Sugestão anterior |
-| Ctrl+h | Subir um nível a partir da pasta das sugestões |
-| Ctrl+l | Entrar na pasta ou abrir o arquivo selecionado. Sem seleção, usar o caminho exato ou a primeira sugestão |
-| Enter | Entrar na pasta ou abrir o arquivo pelo xdg-open |
-| ← / →, Home / End | Mover o cursor |
-| Ctrl+u | Limpar o campo |
-| Esc | Cancelar |
+| Tab | Complete the selected entry or the shared prefix. If the prefix cannot be extended, use the first match. |
+| Ctrl+n or ↓ | Select the next suggestion. |
+| Ctrl+p or ↑ | Select the previous suggestion. |
+| Ctrl+h | Go up one level from the directory being listed. |
+| Ctrl+l | Enter the selected directory or open the selected file. With no selection, use the exact path or the first match. |
+| Enter | Enter a directory or open a file with `xdg-open`. |
+| ← / →, Home / End | Move the text cursor. |
+| Ctrl+u | Clear the input. |
+| Esc | Close the popup. |
 
-O plugin usa a tabela de teclas `tmux-od`. O atalho original do tmux para
-o próximo painel passa a ser **prefixo → o → o**. Com tmux-od instalado,
-**prefixo → o → d** continua abrindo o explorador de arquivos.
+The plugin shares the `tmux-od` key table. Use **prefix → o → o** to select the next pane. With tmux-od installed, **prefix → o → d** opens the file manager.
 
-O aplicativo é iniciado na máquina do servidor tmux. Em SSH, é preciso
-acesso à sessão gráfica dessa máquina. Erros imediatos de abertura aparecem
-no popup. Falhas posteriores do aplicativo podem ocorrer depois que ele fechar.
+Applications launch on the tmux server’s machine. Over SSH, the server needs access to a graphical session. The popup reports immediate launch errors. Application errors can also occur after the popup closes.
 
-## Testes
+## Tests
 
-Execute `python3 tests/test_popup.py`. Os testes usam servidores tmux
-isolados e um substituto temporário de xdg-open.
+Run `python3 tests/test_popup.py`. The tests use isolated tmux servers and a temporary stand-in for `xdg-open`.
 
-## Licença
+## License
 
 [MIT](LICENSE)
