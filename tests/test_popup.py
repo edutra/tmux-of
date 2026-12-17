@@ -88,6 +88,33 @@ class PopupTest(unittest.TestCase):
         self.wait_for("Tab completar", False)
         self.assertEqual(self.log.read_text(), str(self.cwd / "src" / "b.txt"))
 
+    def test_ctrl_h_l(self):
+        folder = self.cwd / "src" / "sub"
+        folder.mkdir()
+        path = self.cwd / "src" / "teste.txt"
+        path.touch()
+        self.send("C-l")
+        self.wait_for("src/")
+        self.send("C-n", "C-l")
+        self.wait_for("src/sub/")
+        self.send("C-h")
+        self.wait_for("teste.txt")
+        self.wait_for("src/sub/", False)
+        self.send("C-p", "C-l")
+        self.wait_for("Tab completar", False)
+        self.assertEqual(self.log.read_text(), str(path))
+
+    def test_backspace_and_parent(self):
+        self.send("src/x", "BSpace")
+        self.wait_for("› src/")
+        self.wait_for("src/x", False)
+        self.send("C-h")
+        self.wait_for("› src/", False)
+        self.send("C-h")
+        self.wait_for("› ../")
+        self.send("Escape")
+        self.wait_for("Tab completar", False)
+
     def test_selection(self):
         path = self.cwd / "src" / "arquivo.txt"
         path.touch()

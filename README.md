@@ -37,6 +37,8 @@ texto informado. Digite um ponto para revelar arquivos ocultos.
 | Tab | Completar o trecho comum ou a opção selecionada. Sem trecho comum, usar a primeira opção |
 | Ctrl+n ou ↓ | Próxima sugestão |
 | Ctrl+p ou ↑ | Sugestão anterior |
+| Ctrl+h | Subir um nível a partir da pasta das sugestões |
+| Ctrl+l | Entrar na pasta ou abrir o arquivo selecionado. Sem seleção, usar o caminho exato ou a primeira sugestão |
 | Enter | Entrar na pasta ou abrir o arquivo pelo xdg-open |
 | ← / →, Home / End | Mover o cursor |
 | Ctrl+u | Limpar o campo |

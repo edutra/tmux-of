@@ -26,6 +26,15 @@ def complete(text, names, index):
     return prefix + names[max(0, index)]
 
 
+def go_up(text):
+    # The last component is a filter unless the path ends in a slash.
+    directory = os.path.dirname(text) or "."
+    parent = os.path.normpath(os.path.join(os.path.expanduser(directory), ".."))
+    if parent == ".":
+        return ""
+    return parent.rstrip("/") + "/"
+
+
 def launch(path):
     # The application must survive the popup's terminal closing.
     proc = subprocess.Popen(["xdg-open", str(path.absolute())],
@@ -77,7 +86,7 @@ def draw(win, text, cursor, names, selected, error):
     for i, name in enumerate(names[start:start + rows], start):
         style = curses.A_REVERSE if i == selected else curses.A_NORMAL
         win.addnstr(4 + i - start, 2, clip(clean(name).ljust(size), size), size, style)
-    hint = error or "Tab completar  ↑↓ ou ^N/^P selecionar  Enter abrir  Esc sair"
+    hint = error or "Tab completar  ^N/^P mover  ^H subir  ^L/Enter abrir  Esc sair"
     win.addnstr(h - 1, 2, clip(clean(hint), size), size, curses.A_BOLD if error else curses.A_DIM)
     win.move(2, 4 + width(before))
     win.refresh()
@@ -108,7 +117,15 @@ def popup(win):
         elif key == "\t":
             text = "~/" if text == "~" else complete(text, names, selected)
             cursor = len(text)
-        elif key in ("\n", "\r", curses.KEY_ENTER):
+        elif key == "\x08":  # Ctrl+H
+            text = go_up(text)
+            cursor, previous = len(text), None
+        elif key in ("\n", "\r", curses.KEY_ENTER, "\x0c"):
+            # Ctrl+L also accepts the first match for keyboard-only traversal.
+            if key == "\x0c" and selected < 0 and names and (
+                not text or text.endswith("/") or not os.path.exists(os.path.expanduser(text))
+            ):
+                selected = 0
             if selected >= 0:
                 text = complete(text, names, selected)
                 cursor, selected = len(text), -1
@@ -134,7 +151,7 @@ def popup(win):
             cursor = 0
         elif key in (curses.KEY_END, "\x05"):
             cursor = len(text)
-        elif key in (curses.KEY_BACKSPACE, "\x7f", "\b") and cursor:
+        elif key in (curses.KEY_BACKSPACE, "\x7f") and cursor:
             text = text[:cursor - 1] + text[cursor:]
             cursor -= 1
         elif key == curses.KEY_DC:
