@@ -77,6 +77,17 @@ class PopupTest(unittest.TestCase):
         self.wait_for("Tab completar", False)
         self.assertFalse(self.log.exists())
 
+    def test_ctrl_navigation(self):
+        for name in ("a.txt", "b.txt", "c.txt"):
+            (self.cwd / "src" / name).touch()
+        self.send("src/")
+        self.wait_for("c.txt")
+        self.send("C-p", "Tab")
+        self.wait_for("src/c.txt")
+        self.send("C-u", "src/", "C-n", "C-n", "C-n", "C-p", "Enter")
+        self.wait_for("Tab completar", False)
+        self.assertEqual(self.log.read_text(), str(self.cwd / "src" / "b.txt"))
+
     def test_selection(self):
         path = self.cwd / "src" / "arquivo.txt"
         path.touch()

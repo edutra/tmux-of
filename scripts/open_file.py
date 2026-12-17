@@ -77,7 +77,7 @@ def draw(win, text, cursor, names, selected, error):
     for i, name in enumerate(names[start:start + rows], start):
         style = curses.A_REVERSE if i == selected else curses.A_NORMAL
         win.addnstr(4 + i - start, 2, clip(clean(name).ljust(size), size), size, style)
-    hint = error or "Tab completar   ↑↓ selecionar   Enter abrir   Esc sair"
+    hint = error or "Tab completar  ↑↓ ou ^N/^P selecionar  Enter abrir  Esc sair"
     win.addnstr(h - 1, 2, clip(clean(hint), size), size, curses.A_BOLD if error else curses.A_DIM)
     win.move(2, 4 + width(before))
     win.refresh()
@@ -98,11 +98,12 @@ def popup(win):
         key = win.get_wch()
         if key in ("\x1b", "\x03"):
             return
-        if key in (curses.KEY_DOWN, curses.KEY_UP) and names:
+        if key in (curses.KEY_DOWN, curses.KEY_UP, "\x0e", "\x10") and names:
+            forward = key in (curses.KEY_DOWN, "\x0e")  # Ctrl+N
             if selected < 0:
-                selected = 0 if key == curses.KEY_DOWN else len(names) - 1
+                selected = 0 if forward else len(names) - 1
             else:
-                selected = (selected + (1 if key == curses.KEY_DOWN else -1)) % len(names)
+                selected = (selected + (1 if forward else -1)) % len(names)
             error = ""
         elif key == "\t":
             text = "~/" if text == "~" else complete(text, names, selected)
